@@ -1,0 +1,49 @@
+{
+  "title": "Push A",
+  "date": "2026-11-22",
+  "unit": "lb",
+  "est": 55,
+  "note": "Bench is the priority today. Stop a set if form breaks down.",
+  "blocks": [
+    {
+      "sets": 3,
+      "rest": 150,
+      "ex": [
+        {
+          "name": "Barbell Bench Press",
+          "reps": "6-8",
+          "load": 185,
+          "rpe": 8,
+          "warmup": 3,
+          "tempo": "3-1-1-0",
+          "note": "Last session: 8, 7, 6 @ 185. Aim for 8, 8, 7."
+        }
+      ]
+    },
+    {
+      "sets": 3,
+      "rest": 90,
+      "restBetween": 15,
+      "note": "Superset: A1 then A2 back to back.",
+      "ex": [
+        { "name": "Dumbbell Incline Bench Press", "reps": [12, 10, 8], "load": [50, 55, 60], "rpe": 8 },
+        { "name": "Pull Up", "reps": 8, "load": "BW", "alt": "Lat Pulldown" }
+      ]
+    },
+    {
+      "sets": 2,
+      "rest": 60,
+      "ex": [
+        { "name": "Cable Rope Tricep Extension", "reps": 12, "load": 50, "drops": [0, 2], "dropLoad": [40, 30], "dropRest": 10 }
+      ]
+    },
+    {
+      "sets": 1,
+      "rest": 0,
+      "ex": [
+        { "name": "Plank", "secs": 45 },
+        { "name": "Dumbbell Lunge", "reps": 10, "load": 25, "side": "each" }
+      ]
+    }
+  ]
+}
