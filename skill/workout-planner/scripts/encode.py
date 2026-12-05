@@ -39,6 +39,10 @@ def validate(w):
             present = [m for m in METRICS if e.get(m) not in (None, "")]
             if len(present) != 1:
                 errs.append(f"{where}: needs exactly one of reps/secs/dist, has {present or 'none'}")
+            if "plates" in e and e["plates"] not in ("barbell", "machine", "machine2", False):
+                errs.append(f'{where}: plates must be "barbell", "machine", "machine2" or false')
+            if "bar" in e and (isinstance(e["bar"], bool) or not isinstance(e["bar"], (int, float)) or e["bar"] < 0):
+                errs.append(f"{where}: bar must be a number >= 0")
             for k in ("reps", "secs", "dist", "load", "rpe", "drops"):
                 v = e.get(k)
                 if isinstance(v, list) and len(v) != sets:

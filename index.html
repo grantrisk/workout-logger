@@ -299,6 +299,29 @@ function render() {
   renderTimer();
 }
 
+/* ---------- plate calculator link ---------- */
+const PLATE_CALC = 'https://gym-plate-calculator.vercel.app/';
+const AUTO_BARBELL = /\bbarbell\b|^(back |front )?squat$|^(romanian |sumo )?deadlift$/i;
+// How this exercise is loaded: null (not plate-loaded) or { t, bars?, bar? }.
+// An explicit `plates` field wins; it describes the primary exercise, so a swapped-in alt
+// falls back to name detection.
+function plateMode(bi, ei) {
+  const e = S.w.blocks[bi].ex[ei], swapped = S.swap[`${bi}.${ei}`] && e.alt;
+  if (!swapped && e.plates !== undefined) {
+    if (e.plates === 'barbell') return { t: 'barbell', bar: e.bar };
+    if (e.plates === 'machine') return { t: 'machine', bars: 1 };
+    if (e.plates === 'machine2') return { t: 'machine', bars: 2 };
+    return null;
+  }
+  return AUTO_BARBELL.test(exName(bi, ei)) ? { t: 'barbell', bar: swapped ? undefined : e.bar } : null;
+}
+function plateURL(mode, weight) {
+  const q = new URLSearchParams({ w: String(weight), u: /kg/i.test(S.w.unit || '') ? 'kg' : 'lb', t: mode.t });
+  if (mode.bars) q.set('bars', String(mode.bars));
+  if (isNum(mode.bar)) q.set('bar', String(mode.bar));
+  return PLATE_CALC + '?' + q;
+}
+
 function rowEl(row) {
   const e = S.w.blocks[row.bi].ex[row.ei], metric = metricOf(e), multi = S.w.blocks[row.bi].ex.length > 1;
   const L = S.log[row.id] || {};
@@ -328,7 +351,8 @@ function rowEl(row) {
 
   el.innerHTML =
     `<span class="tag">${esc(tag)}</span>` +
-    `<span class="tgt">${esc(tgt)}${row.kind === 's' && metric === 'secs' && isNum(amt) ? ` <button class="btn ghost tiny" data-play="${row.id}">▶ ${amt}s</button>` : ''}</span>` +
+    `<span class="tgt">${esc(tgt)}${row.kind === 's' && metric === 'secs' && isNum(amt) ? ` <button class="btn ghost tiny" data-play="${row.id}">▶ ${amt}s</button>` : ''}` +
+      `${plateMode(row.bi, row.ei) ? ` <button class="btn ghost tiny" data-plates="${row.id}" aria-label="Open plate calculator">plates</button>` : ''}</span>` +
     `<input class="a" inputmode="${metric === 'dist' ? 'text' : 'numeric'}" placeholder="${esc(has(amt) && !isNum(amt) ? amt : ph)}" value="${esc(aVal)}" aria-label="${ph}">` +
     `<span class="x">×</span>` +
     `<input class="l" inputmode="${numericLoad ? 'decimal' : 'text'}" placeholder="${esc(S.w.unit || 'load')}" value="${esc(lVal)}" aria-label="load">` +
@@ -410,6 +434,14 @@ document.addEventListener('click', ev => {
   if (t.classList.contains('chk')) return toggleDone(t.closest('.set'));
   if (t.dataset.swap) {
     S.swap[t.dataset.swap] = !S.swap[t.dataset.swap]; save(); render(); return;
+  }
+  if (t.dataset.plates) {
+    const row = rowById(t.dataset.plates), el = t.closest('.set'), e = S.w.blocks[row.bi].ex[row.ei];
+    const typed = $('.l', el).value.trim();
+    const w = isNum(typed) ? typed : row.kind === 's' ? at(e.load, row.r) : row.kind === 'd' ? at(e.dropLoad, row.d) : '';
+    if (!isNum(w) || Number(w) <= 0) { $('.l', el).focus(); toast('Enter a load first'); return; }
+    window.open(plateURL(plateMode(row.bi, row.ei), Number(w)), '_blank', 'noopener');
+    return;
   }
   if (t.dataset.play) {
     const row = rowById(t.dataset.play), e = S.w.blocks[row.bi].ex[row.ei];
