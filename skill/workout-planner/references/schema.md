@@ -43,7 +43,7 @@ Each set of a multi-exercise block is a **round**: every exercise once, in order
 | `note` | string | Coaching cue or last-session context. |
 | `alt` | string | Alternative exercise; the logger shows a swap button and records the swap. |
 | `side` | string | e.g. `"each"`: appended to targets ("10 × 25 lb each"). |
-| `plates` | `"barbell"` \| `"machine"` \| `"machine2"` \| `false` | Adds a **plates** button that opens the plate calculator at the set's load. Barbell lifts are detected from the name (anything with "Barbell", Back/Front Squat, Deadlift, Romanian/Sumo Deadlift), so only set this for others: `"machine"` = plate-loaded machine with one loading post (plates summed), `"machine2"` = two independent arms (plates split), `false` = hide the button. |
+| `plates` | `"barbell"` \| `"machine"` \| `"machine2"` \| `false` | Adds a **plates** button that opens the plate calculator at the set's load. Detected from the name: barbell lifts (anything with "Barbell", Back/Front Squat, Deadlift, Romanian/Sumo Deadlift, Good Morning, Upright Row, Hip Thrust) and cable lifts (anything with "Cable" or "Pulldown", as `"machine2"`). Set it only to override that or for other machines: `"machine"` = plate-loaded machine with one loading post (plates summed), `"machine2"` = two independent arms (plates split), `false` = hide the button. |
 | `bar` | number | Barbell only: bar weight when it isn't the standard one (e.g. `35`, trap bar `60`). Omit to use the calculator's saved bar. |
 
 Per-set arrays must have one entry per set (the encoder checks this).

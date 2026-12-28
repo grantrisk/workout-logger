@@ -301,7 +301,9 @@ function render() {
 
 /* ---------- plate calculator link ---------- */
 const PLATE_CALC = 'https://gym-plate-calculator.vercel.app/';
-const AUTO_BARBELL = /\bbarbell\b|^(back |front )?squat$|^(romanian |sumo )?deadlift$/i;
+const AUTO_BARBELL = /\bbarbell\b|^(back |front )?squat$|^(romanian |sumo )?deadlift$|^(good morning|upright row|hip thrust)$/i;
+// Grant's cable machine is plate-loaded on two bars, so its load is split between them.
+const AUTO_CABLE = /\bcable\b|\bpulldown\b/i;
 // How this exercise is loaded: null (not plate-loaded) or { t, bars?, bar? }.
 // An explicit `plates` field wins; it describes the primary exercise, so a swapped-in alt
 // falls back to name detection.
@@ -313,7 +315,9 @@ function plateMode(bi, ei) {
     if (e.plates === 'machine2') return { t: 'machine', bars: 2 };
     return null;
   }
-  return AUTO_BARBELL.test(exName(bi, ei)) ? { t: 'barbell', bar: swapped ? undefined : e.bar } : null;
+  const name = exName(bi, ei);
+  if (AUTO_BARBELL.test(name)) return { t: 'barbell', bar: swapped ? undefined : e.bar };
+  return AUTO_CABLE.test(name) ? { t: 'machine', bars: 2 } : null;
 }
 function plateURL(mode, weight) {
   const q = new URLSearchParams({ w: String(weight), u: /kg/i.test(S.w.unit || '') ? 'kg' : 'lb', t: mode.t });
