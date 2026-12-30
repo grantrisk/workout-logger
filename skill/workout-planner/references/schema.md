@@ -33,6 +33,7 @@ Each set of a multi-exercise block is a **round**: every exercise once, in order
 |---|---|---|
 | `name` | string | Use a name from `exercises.md`. |
 | `reps` \| `secs` \| `dist` | number or string, or per-set array | **Exactly one.** Strings allow ranges: `"6-8"`, `"AMRAP"`, `"1 mi"`. |
+| `aim` | number, or per-set array | The reps (or secs/dist) you recommend within a range, e.g. `[10,10,8]` for `"8-12"`. Prefilled in the logger. |
 | `load` | number or string, or per-set array | Free text: `185`, `"BW"`, `"BW+25"`, `"red band"`. Numbers get `unit` appended. |
 | `rpe` | number, or per-set array | Target RPE, shown as `@8`. |
 | `warmup` | int | Number of untargeted warmup rows shown before the working sets. |
@@ -50,8 +51,11 @@ Per-set arrays must have one entry per set (the encoder checks this).
 
 ## Logger behavior worth knowing
 
-- Exact numeric targets are pre-filled, so ticking a set means "hit the target".
-  Ranges (`"6-8"`) are not pre-filled — Grant types the reps he got.
+- Recommended values are pre-filled: load, target RPE, and exact numeric targets. Ticking a
+  set means "hit the target"; Grant edits whatever differed.
+- A range (`"6-8"`) is pre-filled from `aim`, or from a note containing "Aim 8,8,7" with one
+  number per set. With neither, reps stay blank for him to type.
+- A logged RPE equal to the target may just be the untouched default.
 - Rest timers start automatically when a set is ticked, using `restBetween`,
   `dropRest`, or `rest` as appropriate. A `secs` exercise gets a ▶ work timer.
 - The **plates** button uses the load typed in that row (or the target load) and opens

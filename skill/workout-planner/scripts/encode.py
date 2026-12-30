@@ -43,7 +43,7 @@ def validate(w):
                 errs.append(f'{where}: plates must be "barbell", "machine", "machine2" or false')
             if "bar" in e and (isinstance(e["bar"], bool) or not isinstance(e["bar"], (int, float)) or e["bar"] < 0):
                 errs.append(f"{where}: bar must be a number >= 0")
-            for k in ("reps", "secs", "dist", "load", "rpe", "drops"):
+            for k in ("reps", "secs", "dist", "aim", "load", "rpe", "drops"):
                 v = e.get(k)
                 if isinstance(v, list) and len(v) != sets:
                     errs.append(f"{where}: {k} array has {len(v)} entries but block has {sets} sets")

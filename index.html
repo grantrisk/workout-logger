@@ -235,6 +235,14 @@ function target(e, i) {
   if (has(r)) t += ` @${r}`;
   return t;
 }
+// Recommended amount for set r: the `aim` field, else "Aim 10,10,8" in the note (one number
+// per set). Lets a range target like "8-10" be prefilled with the number actually suggested.
+function aimFor(e, r, sets) {
+  if (has(e.aim)) return at(e.aim, r);
+  const m = has(e.reps) && String(e.note || '').match(/\baim\s+(\d+(?:\s*,\s*\d+)*)/i);
+  const nums = m ? m[1].split(',').map(n => n.trim()) : [];
+  return nums.length === sets ? nums[r] : '';
+}
 const dropsFor = (e, r) => Math.max(0, parseInt(at(e.drops, r), 10) || 0);
 
 // Ordered list of all rows in a block, used for "what comes next" logic.
@@ -345,8 +353,13 @@ function rowEl(row) {
     tgt = 'drop' + (has(load) ? ' to ' + fmtLoad(load) : '') + ' · to failure';
     amt = '';
   }
-  // Prefill: exact numeric targets prefill, ranges/text become placeholders.
-  const prefillAmt = isNum(amt) ? String(amt) : '';
+  // Prefill what was recommended: exact numeric targets, or the aim within a range, plus the
+  // target RPE. Ranges/text without an aim become placeholders. Rows already touched keep
+  // exactly what was logged, blanks included.
+  const aim = row.kind === 's' ? aimFor(e, row.r, setsOf(S.w.blocks[row.bi])) : '';
+  const prefillAmt = has(aim) ? String(aim) : isNum(amt) ? String(amt) : '';
+  const prefillRpe = row.kind === 's' && has(at(e.rpe, row.r)) ? String(at(e.rpe, row.r)) : '';
+  const rVal = has(L.rpe) ? L.rpe : (L.touched ? '' : prefillRpe);
   const prefillLoad = has(load) ? String(load) : '';
   const aVal = has(L.a) ? L.a : (L.touched ? '' : prefillAmt);
   const lVal = has(L.l) ? L.l : (L.touched ? '' : prefillLoad);
@@ -360,7 +373,7 @@ function rowEl(row) {
     `<input class="a" inputmode="${metric === 'dist' ? 'text' : 'numeric'}" placeholder="${esc(has(amt) && !isNum(amt) ? amt : ph)}" value="${esc(aVal)}" aria-label="${ph}">` +
     `<span class="x">×</span>` +
     `<input class="l" inputmode="${numericLoad ? 'decimal' : 'text'}" placeholder="${esc(S.w.unit || 'load')}" value="${esc(lVal)}" aria-label="load">` +
-    rpePicker(L.rpe) +
+    rpePicker(rVal) +
     `<button class="chk" aria-label="done">✓</button>`;
   return el;
 }
